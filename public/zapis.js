@@ -14,9 +14,15 @@ let shown = firstOfMonth(new Date());
 let rideId = newId();
 let fresh = null;
 let toastTimer;
+const FUTURE = "Tenhle den ještě nenastal. Jízdu do něj zapíšeš, až přijde.";
 
 function firstOfMonth(date) {
   return new Date(date.getFullYear(), date.getMonth(), 1);
+}
+
+/** Kalendář i výběr data sahají do konce příštího roku. */
+function lastDay() {
+  return new Date(new Date().getFullYear() + 1, 11, 31);
 }
 
 function newId() {
@@ -105,7 +111,7 @@ function select(day) {
 
 function draw() {
   const today = iso(new Date());
-  $("date").max = today;
+  $("date").max = iso(lastDay());
   $("date").value = selected;
   const date = fromIso(selected);
   const sameYear = date.getFullYear() === new Date().getFullYear();
@@ -114,7 +120,7 @@ function draw() {
 
   $("month").textContent = shown.toLocaleDateString("cs-CZ", { month: "long", year: "numeric" });
   // Dopředu jde listovat do konce příštího roku, zapisovat jen do dneška.
-  $("next").disabled = shown >= new Date(new Date().getFullYear() + 1, 11, 1);
+  $("next").disabled = shown >= firstOfMonth(lastDay());
 
   const done = new Set(rides.map((ride) => ride.ridden_on));
   const prefix = iso(shown).slice(0, 7);
@@ -172,6 +178,10 @@ function drawDay() {
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   if ($("save").disabled) return;
+  if (selected > iso(new Date())) {
+    say(FUTURE);
+    return;
+  }
   let ride;
   try {
     ride = { id: rideId, ridden_on: selected, km: read("km"), minutes: read("minutes"), kcal: $("kcal").value.trim() ? read("kcal") : null };
@@ -203,9 +213,10 @@ $("more").addEventListener("click", () => {
 
 $("pick").addEventListener("click", () => $("date").showPicker());
 $("date").addEventListener("change", (event) => {
-  const { value, max } = event.target;
-  say("");
-  select(value && value <= max ? value : max);
+  const today = iso(new Date());
+  const day = event.target.value || today;
+  say(day > today ? FUTURE : "");
+  select(day);
 });
 $("previous").addEventListener("click", () => turn(-1));
 $("next").addEventListener("click", () => turn(1));

@@ -78,7 +78,7 @@ button { cursor: pointer; }
 .days button:disabled { background: none; box-shadow: inset 0 0 0 1px var(--line); color: var(--muted); cursor: default; }
 .days .done { background: var(--green); color: #fff; font-weight: 700; }
 .days .today::after { content: ""; position: absolute; left: 50%; bottom: 4px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: currentColor; }
-.days .selected { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink); }
+.days button.selected { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink); }
 .days .fresh { animation: pop .5s ease-out; }
 @keyframes pop { 0% { transform: scale(.6); } 60% { transform: scale(1.15); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .days .fresh { animation: none; } }
