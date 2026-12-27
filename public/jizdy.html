@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Jízdy | Rotoped</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon-192.png">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/jizdy.js"></script>
+</head>
+<body>
+  <main class="list wrap" hidden>
+    <h1>Jízdy</h1>
+    <table>
+      <thead><tr><th scope="col">Datum</th><th scope="col">km</th><th scope="col">min</th><th scope="col">kcal</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p id="empty" hidden>Zatím tu nic není. První jízdu přidáš na kartě Zápis.</p>
+  </main>
+
+  <section id="gate" class="gate wrap" hidden>
+    <h1>Zadej svůj kód</h1>
+    <p>Stačí jednou, telefon si ho zapamatuje.</p>
+    <form>
+      <input id="code" aria-label="Kód" autocapitalize="none" autocomplete="off" spellcheck="false" required>
+      <p class="error" role="alert"></p>
+      <button class="primary">Pokračovat</button>
+    </form>
+  </section>
+
+  <section id="status" class="gate wrap" role="alert" hidden>
+    <h1>Jízdy se nepodařilo načíst</h1>
+    <p>Zkontroluj připojení k internetu.</p>
+    <form onsubmit="return false"><button type="button" id="retry" class="primary">Zkusit znovu</button></form>
+  </section>
+
+  <nav aria-label="Stránky">
+    <div>
+      <a href="/"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z M13.5 6.5l4 4"/></svg></span>Zápis</a>
+      <a href="/grafy"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7 M12 20V5 M19 20V10"/></svg></span>Grafy</a>
+      <a href="/jizdy" aria-current="page"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11 M9 12h11 M9 18h11 M4 6h.01 M4 12h.01 M4 18h.01"/></svg></span>Jízdy</a>
+    </div>
+  </nav>
+</body>
+</html>

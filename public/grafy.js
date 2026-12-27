@@ -55,9 +55,9 @@ function niceMax(value) {
 }
 
 /** Hodnota s jednotkou. Jízdy bez zapsaných kalorií mají pomlčku, ne nulu. */
-function value(bucket, key, unit = "") {
+function value(bucket, key, unit) {
   if (key === "kcal" && bucket.rides > 0 && bucket.withKcal === 0) return "–";
-  return `${number(bucket[key])} ${unit}`.trim();
+  return `${number(bucket[key])} ${unit}`;
 }
 
 function svg(tag, attributes, text) {
@@ -72,7 +72,7 @@ function drawChart(series, data, total, pick) {
   const readout = element("p", { className: "readout" });
   const plot = svg("svg", { role: "img", tabindex: 0 });
   const period = range === "days" ? "za posledních 30 dní" : "za posledních 12 měsíců";
-  plot.setAttribute("aria-label", `${series.title} ${period}, celkem ${number(total)} ${series.unit}. Jednotlivé hodnoty jsou v tabulce pod grafy.`);
+  plot.setAttribute("aria-label", `${series.title} ${period}, celkem ${number(total)} ${series.unit}. Jednotlivé hodnoty jsou v tabulce na kartě Jízdy.`);
   const header = element("header", {}, element("h2", {}, series.title, element("span", { textContent: ` (${series.unit})` })), readout);
   $charts.append(element("section", { className: "chart" }, header, plot));
 
@@ -147,9 +147,6 @@ function draw() {
   };
   const highlights = SERIES.map((series) => drawChart(series, data, sum(series.key), pick));
 
-  const rows = data.filter((bucket) => bucket.rides > 0).reverse().map((bucket) =>
-    element("tr", {}, ...[bucket.name, number(bucket.km), number(bucket.minutes), value(bucket, "kcal")].map((text) => element("td", { textContent: text }))));
-  document.querySelector("#rows").replaceChildren(...rows);
   for (const button of document.querySelectorAll("[data-range]")) {
     button.setAttribute("aria-pressed", button.dataset.range === range);
   }
