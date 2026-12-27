@@ -73,7 +73,7 @@ function drawChart(series, data, total, pick) {
   const plot = svg("svg", { role: "img", tabindex: 0 });
   const period = range === "days" ? "za posledních 30 dní" : "za posledních 12 měsíců";
   plot.setAttribute("aria-label", `${series.title} ${period}, celkem ${number(total)} ${series.unit}. Jednotlivé hodnoty jsou v tabulce pod grafy.`);
-  const header = element("header", {}, element("h2", { textContent: series.title }), readout);
+  const header = element("header", {}, element("h2", {}, series.title, element("span", { textContent: ` (${series.unit})` })), readout);
   $charts.append(element("section", { className: "chart" }, header, plot));
 
   const max = niceMax(Math.max(...data.map((bucket) => bucket[series.key])));
