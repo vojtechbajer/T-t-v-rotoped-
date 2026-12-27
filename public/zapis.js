@@ -1,4 +1,4 @@
-import { call, start, iso, fromIso, number, plural, czechDate, element } from "./common.js";
+import { call, start, iso, fromIso, number, plural, czechDate, streaks, element } from "./common.js";
 
 const $ = (id) => document.getElementById(id);
 const form = $("ride");
@@ -108,13 +108,14 @@ function draw() {
   $("date").max = today;
   $("date").value = selected;
   const date = fromIso(selected);
-  const name = selected === today ? "Dnes" : date.toLocaleDateString("cs-CZ", { weekday: "short" });
   const sameYear = date.getFullYear() === new Date().getFullYear();
-  $("pick").textContent = `${name} · ${sameYear ? `${date.getDate()}. ${date.getMonth() + 1}.` : czechDate(date)}`;
+  $("pick").textContent = sameYear ? `${date.getDate()}. ${date.getMonth() + 1}.` : czechDate(date);
   $("pick").setAttribute("aria-label", `${$("pick").textContent}, změnit den`);
 
   $("month").textContent = shown.toLocaleDateString("cs-CZ", { month: "long", year: "numeric" });
   $("next").disabled = shown >= firstOfMonth(new Date());
+
+  drawStreak(today);
 
   const done = new Set(rides.map((ride) => ride.ridden_on));
   const prefix = iso(shown).slice(0, 7);
@@ -145,6 +146,21 @@ function draw() {
   drawDay();
 }
 
+const inRow = (n) => `${plural(n, "den", "dny", "dní")} v řadě`;
+const currentStreak = () => streaks(rides.map((ride) => ride.ridden_on), iso(new Date()));
+
+function drawStreak(today) {
+  const { current, best, doneToday } = currentStreak();
+  $("streak-title").textContent = current ? inRow(current) : "Začni sérii";
+  let note = `Rekord ${plural(best, "den", "dny", "dní")}`;
+  if (!best) note = "Zapiš první jízdu";
+  else if (current && !doneToday) note = "Dnes ještě nezapsáno";
+  else if (current > 1 && current === best) note = "To je tvůj rekord";
+  $("streak-note").textContent = note;
+  $("streak").classList.toggle("lit", doneToday);
+  $("streak").classList.toggle("fresh", fresh === today);
+}
+
 function drawDay() {
   const date = fromIso(selected);
   const items = rides.filter((ride) => ride.ridden_on === selected).map((ride) => {
@@ -164,7 +180,7 @@ function drawDay() {
     return element("li", {}, values.join(" · "), button);
   });
   $("day").replaceChildren(
-    element("h2", { textContent: `${date.toLocaleDateString("cs-CZ", { weekday: "long" })} ${czechDate(date)}` }),
+    element("h2", { textContent: czechDate(date) }),
     items.length ? element("ul", {}, ...items) : element("p", { textContent: "Zatím nezapsáno" }),
   );
 }
@@ -184,11 +200,16 @@ form.addEventListener("submit", async (event) => {
   say("");
   hideToast();
   try {
+    const before = currentStreak();
     await add(ride);
+    const after = currentStreak();
     rideId = newId();
     for (const name of Object.keys(LIMITS)) $(name).value = "";
     document.activeElement?.blur();
-    toast("Jízda je zapsaná", "Zpět", () => undoAdd(ride));
+    let text = "Jízda je zapsaná";
+    if (after.current > 1 && after.current > before.best) text = `Nový rekord: ${inRow(after.current)}`;
+    else if (after.current > 1 && after.current > before.current) text = `Zapsáno, ${inRow(after.current)}`;
+    toast(text, "Zpět", () => undoAdd(ride));
   } catch {
     say("Neuložilo se to. Zkontroluj internet a zkus to znovu.");
   } finally {

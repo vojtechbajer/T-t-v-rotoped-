@@ -68,6 +68,29 @@ export const czechDate = (date) => `${date.getDate()}. ${date.getMonth() + 1}. $
 /** České tvary: plural(3, "den", "dny", "dní") → „3 dny“ */
 export const plural = (n, one, few, many) => `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
 
+/**
+ * Spočítá dny v řadě z dat RRRR-MM-DD. Dokud dnešek neskončí, šňůra ze včerejška pořád platí.
+ */
+export function streaks(dates, today) {
+  const days = [...new Set(dates)].sort();
+  const next = (day) => {
+    const date = fromIso(day);
+    date.setDate(date.getDate() + 1);
+    return iso(date);
+  };
+  let run = 0;
+  let best = 0;
+  let previous = null;
+  for (const day of days) {
+    run = previous && next(previous) === day ? run + 1 : 1;
+    best = Math.max(best, run);
+    previous = day;
+  }
+  const doneToday = previous === today;
+  const alive = doneToday || (previous !== null && next(previous) === today);
+  return { current: alive ? run : 0, best, doneToday };
+}
+
 export function element(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props);
   node.append(...children);
