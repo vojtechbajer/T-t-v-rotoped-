@@ -113,7 +113,8 @@ function draw() {
   $("pick").setAttribute("aria-label", `${$("pick").textContent}, změnit den`);
 
   $("month").textContent = shown.toLocaleDateString("cs-CZ", { month: "long", year: "numeric" });
-  $("next").disabled = shown >= firstOfMonth(new Date());
+  // Dopředu jde listovat do konce příštího roku, zapisovat jen do dneška.
+  $("next").disabled = shown >= new Date(new Date().getFullYear() + 1, 11, 1);
 
   const done = new Set(rides.map((ride) => ride.ridden_on));
   const prefix = iso(shown).slice(0, 7);
