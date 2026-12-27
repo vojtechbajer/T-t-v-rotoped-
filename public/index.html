@@ -15,26 +15,24 @@
   <main hidden>
     <section class="panel">
       <div class="wrap">
-        <h1>Kolik jsi dnes ujel?</h1>
+        <div class="top">
+          <h1>Zápis jízdy</h1>
+          <div class="chip">
+            <input id="date" type="date" tabindex="-1" aria-hidden="true">
+            <button type="button" id="pick" aria-label="Změnit den"></button>
+          </div>
+        </div>
         <form id="ride" novalidate>
-          <div class="field">
-            <label for="date">Den</label>
-            <div class="box"><input id="date" type="date" required></div>
+          <div class="fields" id="fields">
+            <label>Vzdálenost<span class="box"><input id="km" inputmode="decimal" autocomplete="off" enterkeyhint="next"><span>km</span></span></label>
+            <label>Doba<span class="box"><input id="minutes" inputmode="numeric" autocomplete="off" enterkeyhint="done"><span>min</span></span></label>
+            <label id="kcal-field" hidden>Kalorie<span class="box"><input id="kcal" inputmode="numeric" autocomplete="off" enterkeyhint="done"><span>kcal</span></span></label>
           </div>
-          <div class="field">
-            <label for="minutes">Doba</label>
-            <div class="box"><input id="minutes" inputmode="numeric" autocomplete="off" enterkeyhint="next"><span>min</span></div>
+          <p class="error" id="message" role="alert"></p>
+          <div class="actions">
+            <button type="button" id="more">+ Kalorie</button>
+            <button class="primary" id="save">Zapsat jízdu</button>
           </div>
-          <div class="field">
-            <label for="km">Vzdálenost</label>
-            <div class="box"><input id="km" inputmode="decimal" autocomplete="off" enterkeyhint="next"><span>km</span></div>
-          </div>
-          <div class="field">
-            <label for="kcal">Kalorie</label>
-            <div class="box"><input id="kcal" inputmode="numeric" autocomplete="off" enterkeyhint="done"><span>kcal</span></div>
-          </div>
-          <button class="primary">Zapsat jízdu</button>
-          <p class="message" id="message" role="status"></p>
         </form>
       </div>
     </section>
@@ -42,13 +40,17 @@
     <section class="calendar wrap">
       <div class="month">
         <button id="previous" aria-label="Předchozí měsíc">‹</button>
-        <h2 id="month"></h2>
+        <div>
+          <h2 id="month"></h2>
+          <p id="count"></p>
+        </div>
         <button id="next" aria-label="Další měsíc">›</button>
       </div>
-      <p class="count" id="count"></p>
       <div class="days" id="days"></div>
       <div class="day" id="day"></div>
     </section>
+
+    <div class="toast" id="toast" role="status" hidden><span></span><button type="button"></button></div>
   </main>
 
   <section id="gate" class="gate wrap" hidden>
@@ -69,8 +71,8 @@
 
   <nav aria-label="Stránky">
     <div>
-      <a href="/" aria-current="page">Zápis</a>
-      <a href="/grafy">Grafy</a>
+      <a href="/" aria-current="page"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z M13.5 6.5l4 4"/></svg></span>Zápis</a>
+      <a href="/grafy"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7 M12 20V5 M19 20V10"/></svg></span>Grafy</a>
     </div>
   </nav>
 </body>

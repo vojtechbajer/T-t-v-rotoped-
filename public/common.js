@@ -49,6 +49,8 @@ export async function start(render) {
       }
     }
   }
+  // Návrat tlačítkem Zpět může ukázat starou kopii stránky, tak si data načti znovu.
+  addEventListener("pageshow", (event) => event.persisted && load());
   await load();
 }
 
@@ -60,6 +62,8 @@ export function iso(date) {
 
 export const fromIso = (text) => new Date(`${text}T12:00:00`);
 export const number = (value) => value.toLocaleString("cs-CZ", { maximumFractionDigits: 2 });
+
+export const czechDate = (date) => `${date.getDate()}. ${date.getMonth() + 1}. ${date.getFullYear()}`;
 
 /** České tvary: plural(3, "den", "dny", "dní") → „3 dny“ */
 export const plural = (n, one, few, many) => `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;

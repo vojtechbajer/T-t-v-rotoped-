@@ -13,16 +13,18 @@
 </head>
 <body>
   <main class="charts wrap" hidden>
-    <h1>Jak ti to jezdí</h1>
+    <h1>Grafy</h1>
     <div class="range" role="group" aria-label="Období">
       <button data-range="days" aria-pressed="true">30 dní</button>
       <button data-range="months" aria-pressed="false">12 měsíců</button>
     </div>
+    <div class="totals" id="totals"></div>
+    <p class="rides" id="rides"></p>
     <div id="charts"></div>
     <details>
-      <summary>Ukázat čísla v tabulce</summary>
+      <summary><span class="closed">Zobrazit tabulku</span><span class="opened">Skrýt tabulku</span></summary>
       <table>
-        <thead><tr><th scope="col">Kdy</th><th scope="col">min</th><th scope="col">km</th><th scope="col">kcal</th></tr></thead>
+        <thead><tr><th scope="col">Kdy</th><th scope="col">km</th><th scope="col">min</th><th scope="col">kcal</th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
     </details>
@@ -46,8 +48,8 @@
 
   <nav aria-label="Stránky">
     <div>
-      <a href="/">Zápis</a>
-      <a href="/grafy" aria-current="page">Grafy</a>
+      <a href="/"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z M13.5 6.5l4 4"/></svg></span>Zápis</a>
+      <a href="/grafy" aria-current="page"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7 M12 20V5 M19 20V10"/></svg></span>Grafy</a>
     </div>
   </nav>
 </body>

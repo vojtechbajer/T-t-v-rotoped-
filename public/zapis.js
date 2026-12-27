@@ -1,4 +1,4 @@
-import { call, start, iso, fromIso, number, plural, element } from "./common.js";
+import { call, start, iso, fromIso, number, plural, czechDate, element } from "./common.js";
 
 const $ = (id) => document.getElementById(id);
 const form = $("ride");
@@ -13,6 +13,7 @@ let selected = iso(new Date());
 let shown = firstOfMonth(new Date());
 let rideId = newId();
 let fresh = null;
+let toastTimer;
 
 function firstOfMonth(date) {
   return new Date(date.getFullYear(), date.getMonth(), 1);
@@ -22,9 +23,68 @@ function newId() {
   return crypto.randomUUID();
 }
 
-function say(text, isError = false) {
+function say(text) {
   $("message").textContent = text;
-  $("message").classList.toggle("error", isError);
+}
+
+/** Krátká hláška dole. Tlačítko s akcí zmizí po 5 sekundách i s ní. */
+function toast(text, label, action) {
+  const [message, button] = $("toast").children;
+  message.textContent = text;
+  button.hidden = !action;
+  button.textContent = label ?? "";
+  button.onclick = () => {
+    hideToast();
+    action();
+  };
+  $("toast").hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, 5000);
+}
+
+function hideToast() {
+  clearTimeout(toastTimer);
+  $("toast").hidden = true;
+}
+
+function showKcal(visible) {
+  $("kcal-field").hidden = !visible;
+  $("more").hidden = visible;
+  $("fields").classList.toggle("three", visible);
+}
+
+async function add(ride) {
+  await call("add_ride", {
+    p_id: ride.id, p_ridden_on: ride.ridden_on, p_minutes: ride.minutes, p_km: ride.km, p_kcal: ride.kcal,
+  });
+  rides.push(ride);
+  fresh = ride.ridden_on;
+  select(ride.ridden_on);
+}
+
+async function remove(ride) {
+  await call("delete_ride", { p_id: ride.id });
+  rides = rides.filter((other) => other.id !== ride.id);
+  select(ride.ridden_on);
+}
+
+async function undoAdd(ride) {
+  try {
+    await remove(ride);
+    for (const name of Object.keys(LIMITS)) $(name).value = ride[name] === null ? "" : String(ride[name]).replace(".", ",");
+    toast("Zápis je zrušený");
+  } catch {
+    toast("Zrušit se to nepodařilo", "Zkusit znovu", () => undoAdd(ride));
+  }
+}
+
+async function undoRemove(ride) {
+  try {
+    await add(ride);
+    toast("Jízda je zpátky");
+  } catch {
+    toast("Vrátit se to nepodařilo", "Zkusit znovu", () => undoRemove(ride));
+  }
 }
 
 function read(name) {
@@ -47,7 +107,11 @@ function draw() {
   const today = iso(new Date());
   $("date").max = today;
   $("date").value = selected;
-  document.querySelector("h1").textContent = selected === today ? "Kolik jsi dnes ujel?" : "Kolik jsi ujel?";
+  const date = fromIso(selected);
+  const name = selected === today ? "Dnes" : date.toLocaleDateString("cs-CZ", { weekday: "short" });
+  const sameYear = date.getFullYear() === new Date().getFullYear();
+  $("pick").textContent = `${name} · ${sameYear ? `${date.getDate()}. ${date.getMonth() + 1}.` : czechDate(date)}`;
+  $("pick").setAttribute("aria-label", `${$("pick").textContent}, změnit den`);
 
   $("month").textContent = shown.toLocaleDateString("cs-CZ", { month: "long", year: "numeric" });
   $("next").disabled = shown >= firstOfMonth(new Date());
@@ -82,68 +146,62 @@ function draw() {
 }
 
 function drawDay() {
-  const title = fromIso(selected).toLocaleDateString("cs-CZ", { weekday: "long", day: "numeric", month: "long" });
-  const list = rides.filter((ride) => ride.ridden_on === selected);
-  const items = list.map((ride) => {
-    const remove = element("button", { type: "button", textContent: "Smazat" });
-    remove.addEventListener("click", async () => {
-      // Mazání potvrzuje druhé klepnutí.
-      if (!remove.dataset.sure) {
-        remove.dataset.sure = "1";
-        remove.textContent = "Opravdu smazat?";
-        return;
-      }
-      remove.disabled = true;
+  const date = fromIso(selected);
+  const items = rides.filter((ride) => ride.ridden_on === selected).map((ride) => {
+    const button = element("button", { type: "button", textContent: "Smazat" });
+    button.addEventListener("click", async () => {
+      button.disabled = true;
       try {
-        await call("delete_ride", { p_id: ride.id });
-        rides = rides.filter((other) => other !== ride);
-        draw();
+        await remove(ride);
+        toast("Jízda je smazaná", "Zpět", () => undoRemove(ride));
       } catch {
-        remove.disabled = false;
-        remove.textContent = "Nejde to, zkusit znovu";
+        button.disabled = false;
+        toast("Smazat se to nepodařilo. Zkontroluj internet.");
       }
     });
-    return element("li", {}, `${number(ride.minutes)} min, ${number(ride.km)} km, ${number(ride.kcal)} kcal`, remove);
+    const values = [`${number(ride.km)} km`, `${number(ride.minutes)} min`];
+    if (ride.kcal !== null) values.push(`${number(ride.kcal)} kcal`);
+    return element("li", {}, values.join(" · "), button);
   });
   $("day").replaceChildren(
-    element("h2", { textContent: title }),
-    items.length ? element("ul", {}, ...items) : element("p", { textContent: "Tenhle den nemáš zapsanou jízdu." }),
+    element("h2", { textContent: `${date.toLocaleDateString("cs-CZ", { weekday: "long" })} ${czechDate(date)}` }),
+    items.length ? element("ul", {}, ...items) : element("p", { textContent: "Zatím nezapsáno" }),
   );
 }
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const button = form.querySelector("button");
-  if (button.disabled) return;
+  if ($("save").disabled) return;
   let ride;
   try {
-    ride = { id: rideId, ridden_on: selected, minutes: read("minutes"), km: read("km"), kcal: read("kcal") };
+    ride = { id: rideId, ridden_on: selected, km: read("km"), minutes: read("minutes"), kcal: $("kcal").value.trim() ? read("kcal") : null };
   } catch (error) {
-    say(error.message, true);
+    say(error.message);
     return;
   }
 
-  button.disabled = true;
-  say("Ukládám…");
+  $("save").disabled = true;
+  say("");
+  hideToast();
   try {
-    await call("add_ride", {
-      p_id: ride.id, p_ridden_on: ride.ridden_on, p_minutes: ride.minutes, p_km: ride.km, p_kcal: ride.kcal,
-    });
-    rides.push(ride);
+    await add(ride);
     rideId = newId();
     for (const name of Object.keys(LIMITS)) $(name).value = "";
     document.activeElement?.blur();
-    fresh = ride.ridden_on;
-    select(ride.ridden_on);
-    say("Zapsáno, den je zelený.");
-    document.querySelector(".calendar").scrollIntoView({ block: "end" });
+    toast("Jízda je zapsaná", "Zpět", () => undoAdd(ride));
   } catch {
-    say("Neuložilo se to. Zkontroluj internet a zkus to znovu.", true);
+    say("Neuložilo se to. Zkontroluj internet a zkus to znovu.");
   } finally {
-    button.disabled = false;
+    $("save").disabled = false;
   }
 });
 
+$("more").addEventListener("click", () => {
+  showKcal(true);
+  $("kcal").focus();
+});
+
+$("pick").addEventListener("click", () => $("date").showPicker());
 $("date").addEventListener("change", (event) => {
   const { value, max } = event.target;
   say("");
@@ -169,5 +227,7 @@ document.addEventListener("visibilitychange", () => {
 
 start((loaded) => {
   rides = loaded;
+  // Kdo naposledy zapsal kalorie, má políčko rovnou otevřené.
+  showKcal(rides.length > 0 && rides.at(-1).kcal !== null);
   draw();
 });
