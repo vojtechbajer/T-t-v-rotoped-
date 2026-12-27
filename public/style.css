@@ -1,0 +1,110 @@
+@font-face { font-family: Barlow; font-weight: 500; font-display: swap; src: url(fonts/barlow-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: Barlow; font-weight: 700; font-display: swap; src: url(fonts/barlow-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: Barlow; font-weight: 500; font-display: swap; src: url(fonts/barlow-latin-ext-500-normal.woff2) format("woff2"); unicode-range: U+100-17F; }
+@font-face { font-family: Barlow; font-weight: 700; font-display: swap; src: url(fonts/barlow-latin-ext-700-normal.woff2) format("woff2"); unicode-range: U+100-17F; }
+
+:root {
+  color-scheme: light;
+  --ink: #14211b;
+  --muted: #55625b;
+  --line: #dfe5e1;
+  --panel: #123d2d;
+  --panel-muted: #c3d6cb;
+  --green: #0f8a3c;
+  --action: #ffd23f;
+  --error: #b3261e;
+  --time: #257de0;
+  --distance: #f47230;
+  --energy: #00b894;
+}
+
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--ink);
+  font: 500 18px/1.4 Barlow, system-ui, sans-serif;
+  padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+}
+
+h1, h2, p { margin: 0; }
+h1 { font-size: 26px; line-height: 1.15; }
+h2 { font-size: 22px; line-height: 1.2; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--time); outline-offset: 2px; }
+
+.wrap { max-width: 520px; margin: 0 auto; padding: 0 16px; }
+.error { color: var(--error); }
+
+/* Zápis */
+.panel { background: var(--panel); color: #fff; padding: calc(18px + env(safe-area-inset-top, 0px)) 0 20px; }
+.panel form { display: grid; gap: 10px; margin-top: 14px; }
+.field { display: grid; grid-template-columns: 1fr 172px; align-items: center; gap: 12px; }
+.field label { font-size: 20px; }
+.box { display: flex; align-items: baseline; background: #fff; color: var(--ink); border-radius: 8px; padding: 0 12px; }
+.box:focus-within { outline: 3px solid var(--action); outline-offset: 2px; }
+.box input { width: 100%; height: 58px; border: 0; padding: 0; background: none; outline: none; font-size: 32px; font-weight: 700; text-align: right; }
+.box span { flex: none; width: 48px; padding-left: 8px; color: var(--muted); }
+.box input[type="date"] { font-size: 19px; height: 48px; text-align: left; }
+.primary { height: 60px; border: 0; border-radius: 8px; background: var(--action); color: var(--ink); font-size: 22px; font-weight: 700; margin-top: 4px; }
+.primary:disabled { opacity: .6; }
+.panel .message { min-height: 25px; }
+.panel .error { color: #ffc9c2; }
+
+/* Kalendář */
+.calendar { padding-top: 22px; }
+.month { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; text-align: center; }
+.month button { height: 48px; border: 0; border-radius: 8px; background: none; font-size: 30px; line-height: 1; }
+.month button:disabled { opacity: .25; cursor: default; }
+.count { text-align: center; color: var(--muted); }
+.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 12px; }
+.days span { text-align: center; color: var(--muted); font-size: 15px; }
+.days button { aspect-ratio: 1; border: 0; border-radius: 8px; padding: 0; background: #f0f3f1; font-size: 19px; }
+.days button:disabled { background: none; color: #7b867f; cursor: default; }
+.days .done { background: var(--green); color: #fff; font-weight: 700; }
+.days .today { box-shadow: inset 0 0 0 2px var(--ink); }
+.days .done.today { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink); }
+.days .selected { outline: 3px solid var(--action); outline-offset: 1px; }
+.days .fresh { animation: pop .5s ease-out; }
+@keyframes pop { 0% { transform: scale(.6); } 60% { transform: scale(1.15); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .days .fresh { animation: none; } }
+
+.day { margin: 18px 0 24px; }
+.day ul { list-style: none; margin: 6px 0 0; padding: 0; }
+.day li { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding: 6px 0; }
+.day li button { flex: none; min-height: 44px; border: 0; background: none; padding: 0 4px; color: var(--error); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Grafy */
+.charts { padding-top: calc(18px + env(safe-area-inset-top, 0px)); }
+.range { display: grid; grid-template-columns: 1fr 1fr; margin: 14px 0 6px; border: 2px solid var(--panel); border-radius: 8px; overflow: hidden; }
+.range button { height: 46px; border: 0; background: #fff; }
+.range button[aria-pressed="true"] { background: var(--panel); color: #fff; font-weight: 700; }
+.range button:focus-visible { outline-offset: -5px; }
+.chart { padding: 18px 0 4px; }
+.chart .readout { color: var(--muted); }
+.chart .readout b { color: var(--ink); font-size: 26px; }
+.chart svg { display: block; width: 100%; height: 170px; touch-action: pan-y; }
+.chart text { font: 500 14px Barlow, system-ui, sans-serif; fill: var(--muted); }
+.chart .grid { stroke: var(--line); }
+.chart .base { stroke: #aab5ae; }
+.chart .guide { fill: #edf1ee; }
+details { margin: 18px 0 24px; }
+summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+table { width: 100%; border-collapse: collapse; font-size: 17px; font-variant-numeric: tabular-nums; }
+th, td { padding: 8px 4px; border-bottom: 1px solid var(--line); text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+
+/* Spodní přepínač stránek */
+nav { position: fixed; inset: auto 0 0; background: #fff; border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); }
+nav div { max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; }
+nav a { height: 64px; display: grid; place-items: center; color: var(--muted); font-size: 20px; text-decoration: none; border-top: 4px solid transparent; }
+nav a[aria-current] { color: var(--ink); font-weight: 700; border-top-color: var(--green); }
+nav a:focus-visible { outline-offset: -4px; }
+
+/* Zadání kódu */
+.gate { padding-top: 15vh; }
+.gate form { display: grid; gap: 12px; margin-top: 16px; }
+.gate input { height: 56px; border: 2px solid var(--panel); border-radius: 8px; padding: 0 12px; font-size: 22px; }

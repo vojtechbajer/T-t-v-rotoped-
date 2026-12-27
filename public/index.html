@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Zápis | Rotoped</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#123d2d">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon-192.png">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/zapis.js"></script>
+</head>
+<body>
+  <main hidden>
+    <section class="panel">
+      <div class="wrap">
+        <h1>Kolik jsi dnes ujel?</h1>
+        <form id="ride" novalidate>
+          <div class="field">
+            <label for="date">Den</label>
+            <div class="box"><input id="date" type="date" required></div>
+          </div>
+          <div class="field">
+            <label for="minutes">Doba</label>
+            <div class="box"><input id="minutes" inputmode="numeric" autocomplete="off" enterkeyhint="next"><span>min</span></div>
+          </div>
+          <div class="field">
+            <label for="km">Vzdálenost</label>
+            <div class="box"><input id="km" inputmode="decimal" autocomplete="off" enterkeyhint="next"><span>km</span></div>
+          </div>
+          <div class="field">
+            <label for="kcal">Kalorie</label>
+            <div class="box"><input id="kcal" inputmode="numeric" autocomplete="off" enterkeyhint="done"><span>kcal</span></div>
+          </div>
+          <button class="primary">Zapsat jízdu</button>
+          <p class="message" id="message" role="status"></p>
+        </form>
+      </div>
+    </section>
+
+    <section class="calendar wrap">
+      <div class="month">
+        <button id="previous" aria-label="Předchozí měsíc">‹</button>
+        <h2 id="month"></h2>
+        <button id="next" aria-label="Další měsíc">›</button>
+      </div>
+      <p class="count" id="count"></p>
+      <div class="days" id="days"></div>
+      <div class="day" id="day"></div>
+    </section>
+  </main>
+
+  <section id="gate" class="gate wrap" hidden>
+    <h1>Zadej svůj kód</h1>
+    <p>Stačí jednou, telefon si ho zapamatuje.</p>
+    <form>
+      <input id="code" aria-label="Kód" autocapitalize="none" autocomplete="off" spellcheck="false" required>
+      <p class="error" role="alert"></p>
+      <button class="primary">Pokračovat</button>
+    </form>
+  </section>
+
+  <section id="status" class="gate wrap" role="alert" hidden>
+    <h1>Jízdy se nepodařilo načíst</h1>
+    <p>Zkontroluj připojení k internetu.</p>
+    <form onsubmit="return false"><button type="button" id="retry" class="primary">Zkusit znovu</button></form>
+  </section>
+
+  <nav aria-label="Stránky">
+    <div>
+      <a href="/" aria-current="page">Zápis</a>
+      <a href="/grafy">Grafy</a>
+    </div>
+  </nav>
+</body>
+</html>

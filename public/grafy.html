@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Grafy | Rotoped</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon-192.png">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/grafy.js"></script>
+</head>
+<body>
+  <main class="charts wrap" hidden>
+    <h1>Jak ti to jezdí</h1>
+    <div class="range" role="group" aria-label="Období">
+      <button data-range="days" aria-pressed="true">30 dní</button>
+      <button data-range="months" aria-pressed="false">12 měsíců</button>
+    </div>
+    <div id="charts"></div>
+    <details>
+      <summary>Ukázat čísla v tabulce</summary>
+      <table>
+        <thead><tr><th scope="col">Kdy</th><th scope="col">min</th><th scope="col">km</th><th scope="col">kcal</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </details>
+  </main>
+
+  <section id="gate" class="gate wrap" hidden>
+    <h1>Zadej svůj kód</h1>
+    <p>Stačí jednou, telefon si ho zapamatuje.</p>
+    <form>
+      <input id="code" aria-label="Kód" autocapitalize="none" autocomplete="off" spellcheck="false" required>
+      <p class="error" role="alert"></p>
+      <button class="primary">Pokračovat</button>
+    </form>
+  </section>
+
+  <section id="status" class="gate wrap" role="alert" hidden>
+    <h1>Jízdy se nepodařilo načíst</h1>
+    <p>Zkontroluj připojení k internetu.</p>
+    <form onsubmit="return false"><button type="button" id="retry" class="primary">Zkusit znovu</button></form>
+  </section>
+
+  <nav aria-label="Stránky">
+    <div>
+      <a href="/">Zápis</a>
+      <a href="/grafy" aria-current="page">Grafy</a>
+    </div>
+  </nav>
+</body>
+</html>
