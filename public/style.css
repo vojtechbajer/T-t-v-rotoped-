@@ -46,12 +46,7 @@ button { cursor: pointer; }
 /* Zápis */
 .panel { background: var(--panel); color: #fff; padding: calc(12px + env(safe-area-inset-top, 0px)) 0 14px; }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.streak { display: flex; align-items: center; gap: 8px; }
-.streak svg { flex: none; width: 36px; height: 36px; fill: none; stroke: var(--panel-muted); stroke-width: 1.5; stroke-linejoin: round; }
-.streak.lit svg { fill: var(--action); stroke: var(--action); }
-.streak.fresh svg { animation: pop .5s ease-out; }
-.streak h1 { font-size: 21px; }
-.streak p { color: var(--panel-muted); font-size: 16px; line-height: 1.2; }
+.panel h1 { font-size: 22px; }
 .chip { position: relative; }
 .chip input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
 .chip button { position: relative; height: 44px; padding: 0 16px; border: 1px solid var(--panel-muted); border-radius: 22px; background: none; white-space: nowrap; }
@@ -86,7 +81,7 @@ button { cursor: pointer; }
 .days .selected { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink); }
 .days .fresh { animation: pop .5s ease-out; }
 @keyframes pop { 0% { transform: scale(.6); } 60% { transform: scale(1.15); } 100% { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .days .fresh, .streak.fresh svg { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .days .fresh { animation: none; } }
 
 .day { margin: 14px 0 20px; }
 .day h2 { font-size: 18px; }
