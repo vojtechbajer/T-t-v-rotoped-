@@ -60,6 +60,9 @@ function value(bucket, key, unit) {
   return `${number(bucket[key])} ${unit}`;
 }
 
+/** Součet od tisíce výš je bez desetin, aby se vešel do karty. */
+const totalText = (total) => number(total >= 1000 ? Math.round(total) : total);
+
 function svg(tag, attributes, text) {
   const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
   for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
@@ -132,7 +135,7 @@ function draw() {
   const sum = (key) => data.reduce((total, bucket) => total + bucket[key], 0);
 
   document.querySelector("#totals").replaceChildren(...SERIES.map(({ key, unit }) =>
-    element("div", {}, element("b", { textContent: number(sum(key)) }), element("span", { textContent: unit }))));
+    element("div", {}, element("b", { textContent: totalText(sum(key)) }), element("span", { textContent: unit }))));
   const count = sum("rides");
   document.querySelector("#rides").textContent = count
     ? `${plural(count, "jízda", "jízdy", "jízd")}. Klepni na sloupec a uvidíš hodnoty.`

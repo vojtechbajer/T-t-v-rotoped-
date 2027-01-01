@@ -3,9 +3,9 @@ import { call, start, iso, fromIso, number, plural, czechDate, element } from ".
 const $ = (id) => document.getElementById(id);
 const form = $("ride");
 const LIMITS = {
-  minutes: { min: 1, max: 1440, whole: true, error: "Doba musí být celé číslo v minutách, třeba 30." },
-  km: { min: 0, max: 1000, whole: false, error: "Vzdálenost napiš v kilometrech, třeba 12,5." },
-  kcal: { min: 0, max: 10000, whole: true, error: "Kalorie musí být celé číslo, třeba 250." },
+  minutes: { min: 1, max: 1440, error: "Dobu napiš v minutách, třeba 30 nebo 45,5." },
+  km: { min: 0, max: 1000, error: "Vzdálenost napiš v kilometrech, třeba 12,5." },
+  kcal: { min: 0, max: 10000, error: "Kalorie napiš jako číslo, třeba 250 nebo 250,5." },
 };
 
 let rides = [];
@@ -94,11 +94,11 @@ async function undoRemove(ride) {
 }
 
 function read(name) {
-  const text = $(name).value.trim().replace(",", ".");
-  const { min, max, whole, error } = LIMITS[name];
-  const pattern = whole ? /^\d+$/ : /^\d+(\.\d{1,2})?$/;
-  const value = Number(text);
-  if (pattern.test(text) && value >= min && value <= max) return value;
+  // Bere čárku i tečku, podle toho, co klávesnice telefonu nabídne.
+  const text = $(name).value.replace(/\s/g, "").replace(",", ".");
+  const { min, max, error } = LIMITS[name];
+  const value = Math.round(Number(text) * 100) / 100;
+  if (/^(\d+\.?\d*|\.\d+)$/.test(text) && value >= min && value <= max) return value;
   $(name).focus();
   throw new RangeError(error);
 }
