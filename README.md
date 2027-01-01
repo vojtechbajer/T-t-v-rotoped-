@@ -1,10 +1,10 @@
 # Rotoped
 
-Jednoduchá webová aplikace na zápis jízd na rotopedu: doba, vzdálenost a kalorie z displeje.
+Jednoduchá webová aplikace na zápis jízd na rotopedu (doba, vzdálenost a kalorie z displeje) a hmotnosti.
 
-- `/` zápis jízdy a kalendář, kde den se záznamem zezelená
-- `/grafy` souhrn a tři grafy za posledních 30 dní nebo 12 měsíců
-- `/jizdy` tabulka všech zapsaných jízd
+- `/` zápis jízdy nebo hmotnosti a kalendář, kde den s jízdou zezelená
+- `/grafy` souhrn, tři grafy jízd a graf hmotnosti za posledních 30 dní nebo 12 měsíců
+- `/jizdy` karta Tabulka: všechny jízdy a hmotnost
 
 Stránky jsou v `public/` v čistém HTML, CSS a JavaScriptu bez buildu. Data jsou v Supabase (`supabase/migrations`), web běží na Vercelu.
 

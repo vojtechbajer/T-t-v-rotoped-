@@ -5,11 +5,14 @@ const SERIES = [
   { key: "minutes", title: "Doba", unit: "min", color: "var(--time)" },
   { key: "kcal", title: "Kalorie", unit: "kcal", color: "var(--energy)" },
 ];
+const WEIGHT = { key: "kg", title: "Hmotnost", unit: "kg", color: "var(--weight)", line: true };
 const HEIGHT = 118;
+const LINE_HEIGHT = 150;
 const TOP = 8;
 const BOTTOM = 22;
 
 let rides = [];
+let weights = [];
 let range = "days";
 let active = null;
 
@@ -36,13 +39,20 @@ function buckets() {
       });
     }
   }
-  const byId = new Map(list.map((bucket) => [bucket.id, Object.assign(bucket, { rides: 0, withKcal: 0, minutes: 0, km: 0, kcal: 0 })]));
+  const byId = new Map(list.map((bucket) => [bucket.id, Object.assign(bucket, { rides: 0, withKcal: 0, minutes: 0, km: 0, kcal: 0, kg: null })]));
   for (const ride of rides) {
     const bucket = byId.get(ride.ridden_on.slice(0, range === "days" ? 10 : 7));
     if (!bucket) continue;
     bucket.rides += 1;
     if (ride.kcal !== null) bucket.withKcal += 1;
     for (const { key } of SERIES) bucket[key] += ride[key] ?? 0;
+  }
+  // Den ukazuje poslední vážení, měsíc průměr.
+  const byBucket = Map.groupBy(weights, (weight) => weight.weighed_on.slice(0, range === "days" ? 10 : 7));
+  for (const [id, group] of byBucket) {
+    const bucket = byId.get(id);
+    if (!bucket) continue;
+    bucket.kg = range === "days" ? group.at(-1).kg : group.reduce((sum, { kg }) => sum + kg, 0) / group.length;
   }
   return list;
 }
@@ -54,10 +64,21 @@ function niceMax(value) {
   return [1, 2, 4, 6, 8, 10].find((step) => step * power >= value) * power;
 }
 
+/** Popisky osy hmotnosti. Nezačíná nulou, jinak by čára byla skoro rovná. */
+function weightSteps(values) {
+  const low = Math.min(...values);
+  const high = Math.max(...values);
+  const step = [1, 2, 5, 10, 20, 50, 100].find((size) => Math.ceil(high / size) - Math.floor(low / size) <= 4);
+  const from = Math.floor(low / step);
+  const to = Math.max(Math.ceil(high / step), from + 2);
+  return Array.from({ length: to - from + 1 }, (_, i) => (from + i) * step);
+}
+
 /** Hodnota s jednotkou. Jízdy bez zapsaných kalorií mají pomlčku, ne nulu. */
 function value(bucket, key, unit) {
   if (key === "kcal" && bucket.rides > 0 && bucket.withKcal === 0) return "–";
-  return `${number(bucket[key])} ${unit}`;
+  if (bucket[key] === null) return "–";
+  return `${number(key === "kg" ? Math.round(bucket[key] * 10) / 10 : bucket[key])} ${unit}`;
 }
 
 /** Součet od tisíce výš je bez desetin, aby se vešel do karty. */
@@ -73,32 +94,37 @@ function svg(tag, attributes, text) {
 /** Nakreslí graf a vrátí funkci, která v něm zvýrazní sloupec. */
 function drawChart(series, data, total, pick) {
   const readout = element("p", { className: "readout" });
-  const plot = svg("svg", { role: "img", tabindex: 0 });
+  const height = series.line ? LINE_HEIGHT : HEIGHT;
+  const plot = svg("svg", { role: "img", tabindex: 0, height });
   const period = range === "days" ? "za posledních 30 dní" : "za posledních 12 měsíců";
-  plot.setAttribute("aria-label", `${series.title} ${period}, celkem ${number(total)} ${series.unit}. Jednotlivé hodnoty jsou v tabulce na kartě Jízdy.`);
+  plot.setAttribute("aria-label", `${series.title} ${period}${series.line ? "" : `, celkem ${number(total)} ${series.unit}`}. Jednotlivé hodnoty jsou na kartě Tabulka.`);
   const header = element("header", {}, element("h2", {}, series.title, element("span", { textContent: ` (${series.unit})` })), readout);
   $charts.append(element("section", { className: "chart" }, header, plot));
 
-  const max = niceMax(Math.max(...data.map((bucket) => bucket[series.key])));
+  const values = data.map((bucket) => bucket[series.key]).filter((value) => value !== null);
+  const top = niceMax(Math.max(...values));
+  const steps = series.line ? weightSteps(values) : [0, top / 2, top];
+  const min = steps[0];
+  const max = steps.at(-1);
   const width = plot.clientWidth;
   const left = 12 + 8 * number(max).length;
   const slot = (width - left) / data.length;
   const bar = Math.min(24, slot - 2);
-  const floor = HEIGHT - BOTTOM;
-  const y = (value) => floor - (value / max) * (floor - TOP);
+  const floor = height - BOTTOM;
+  const y = (value) => floor - ((value - min) / (max - min)) * (floor - TOP);
 
   const guide = svg("rect", { class: "guide", y: TOP, width: slot, height: floor - TOP, visibility: "hidden" });
   plot.append(guide);
-  for (const step of [0, max / 2, max]) {
+  for (const step of steps) {
     plot.append(
-      svg("line", { class: step ? "grid" : "base", x1: left, x2: width, y1: y(step), y2: y(step) }),
+      svg("line", { class: step || series.line ? "grid" : "base", x1: left, x2: width, y1: y(step), y2: y(step) }),
       svg("text", { x: left - 6, y: y(step) + 5, "text-anchor": "end" }, number(step)),
     );
   }
   data.forEach((bucket, i) => {
     const x = left + i * slot + (slot - bar) / 2;
     const top = y(bucket[series.key]);
-    if (bucket[series.key] > 0) {
+    if (!series.line && bucket[series.key] > 0) {
       const r = Math.min(4, bar / 2, floor - top);
       plot.append(svg("path", {
         fill: series.color,
@@ -107,9 +133,15 @@ function drawChart(series, data, total, pick) {
     }
     if (bucket.tick) {
       const last = i === data.length - 1 && range === "days";
-      plot.append(svg("text", { x: last ? width : x + bar / 2, y: HEIGHT - 6, "text-anchor": last ? "end" : "middle" }, bucket.tick));
+      plot.append(svg("text", { x: last ? width : x + bar / 2, y: height - 6, "text-anchor": last ? "end" : "middle" }, bucket.tick));
     }
   });
+
+  if (series.line) {
+    const points = data.flatMap((bucket, i) => (bucket.kg === null ? [] : [[left + (i + 0.5) * slot, y(bucket.kg)]]));
+    plot.append(svg("polyline", { points: points.join(" "), fill: "none", stroke: series.color, "stroke-width": 2, "stroke-linejoin": "round" }));
+    for (const [cx, cy] of points) plot.append(svg("circle", { cx, cy, r: 5, fill: series.color, stroke: "#fff", "stroke-width": 2 }));
+  }
 
   const point = (event) => pick(Math.floor((event.clientX - plot.getBoundingClientRect().left - left) / slot));
   plot.addEventListener("pointerdown", point);
@@ -142,13 +174,14 @@ function draw() {
     : "V tomhle období není žádná jízda.";
 
   $charts.replaceChildren();
-  // Klepnutí v jednom grafu ukáže stejný den ve všech třech.
+  // Klepnutí v jednom grafu ukáže stejný den ve všech.
   active = null;
   const pick = (i) => {
     active = Math.max(0, Math.min(data.length - 1, i));
     for (const highlight of highlights) highlight(active);
   };
   const highlights = SERIES.map((series) => drawChart(series, data, sum(series.key), pick));
+  if (data.some((bucket) => bucket.kg !== null)) highlights.push(drawChart(WEIGHT, data, null, pick));
 
   for (const button of document.querySelectorAll("[data-range]")) {
     button.setAttribute("aria-pressed", button.dataset.range === range);
@@ -169,7 +202,8 @@ addEventListener("resize", () => {
   if (!document.querySelector("main").hidden) draw();
 });
 
-start((loaded) => {
-  rides = loaded;
+start((loadedRides, loadedWeights) => {
+  rides = loadedRides;
+  weights = loadedWeights;
   draw();
 });

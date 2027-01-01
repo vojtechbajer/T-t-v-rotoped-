@@ -21,7 +21,7 @@ export async function call(name, args = {}) {
   throw new Error(body.message ?? `HTTP ${response.status}`);
 }
 
-/** Načte jízdy a zobrazí stránku. Bez platného kódu ukáže políčko na jeho zadání. */
+/** Načte jízdy a vážení a zobrazí stránku. Bez platného kódu ukáže políčko na jeho zadání. */
 export async function start(render) {
   const main = document.querySelector("main");
   const gate = document.querySelector("#gate");
@@ -36,10 +36,10 @@ export async function start(render) {
   async function load() {
     status.hidden = true;
     try {
-      const rides = await call("list_rides");
+      const [rides, weights] = await Promise.all([call("list_rides"), call("list_weights")]);
       gate.hidden = true;
       main.hidden = false;
-      render(rides);
+      render(rides, weights);
     } catch (error) {
       if (error instanceof WrongCode) {
         gate.hidden = false;

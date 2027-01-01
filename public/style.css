@@ -16,6 +16,7 @@
   --time: #257de0;
   --distance: #f47230;
   --energy: #00b894;
+  --weight: #8a4fd0;
   --radius: 10px;
 }
 
@@ -46,7 +47,10 @@ button { cursor: pointer; }
 /* Zápis */
 .panel { background: var(--panel); color: #fff; padding: calc(12px + env(safe-area-inset-top, 0px)) 0 14px; }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.panel h1 { font-size: 22px; }
+.hidden-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.modes { display: flex; padding: 3px; border-radius: 25px; background: #0b2a1f; }
+.modes button { height: 44px; padding: 0 15px; border: 0; border-radius: 22px; background: none; color: var(--panel-muted); }
+.modes [aria-pressed="true"] { background: #fff; color: var(--ink); font-weight: 700; }
 .chip { position: relative; }
 .chip input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
 .chip button { position: relative; height: 44px; padding: 0 16px; border: 1px solid var(--panel-muted); border-radius: 22px; background: none; white-space: nowrap; }
@@ -58,6 +62,8 @@ button { cursor: pointer; }
 .box:focus-within { outline: 3px solid var(--action); outline-offset: 1px; }
 .box input { width: 100%; height: 50px; border: 0; padding: 0; background: none; outline: none; font-size: 25px; font-weight: 700; }
 .box span { flex: none; padding-left: 4px; color: var(--muted); }
+.last { align-self: end; display: grid; align-content: center; height: 50px; color: var(--panel-muted); font-size: 16px; line-height: 1.25; }
+.last b { color: #fff; font-size: 18px; }
 .panel .error { color: #ffc9c2; margin-top: 8px; }
 .panel .error:empty { display: none; }
 .actions { display: flex; gap: 10px; margin-top: 12px; }
@@ -111,7 +117,7 @@ button { cursor: pointer; }
 .chart h2 span { color: var(--muted); font-weight: 500; }
 .chart .readout { color: var(--muted); font-size: 16px; }
 .chart .readout b { color: var(--ink); font-size: 18px; }
-.chart svg { display: block; width: 100%; height: 118px; margin-top: 4px; touch-action: pan-y; cursor: pointer; }
+.chart svg { display: block; width: 100%; margin-top: 4px; touch-action: pan-y; cursor: pointer; }
 .chart text { font: 500 14px Barlow, system-ui, sans-serif; fill: var(--muted); }
 .chart .grid { stroke: var(--line); }
 .chart .base { stroke: #aab5ae; }
