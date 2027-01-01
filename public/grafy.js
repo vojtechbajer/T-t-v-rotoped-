@@ -66,6 +66,7 @@ function niceMax(value) {
 
 /** Popisky osy hmotnosti. Nezačíná nulou, jinak by čára byla skoro rovná. */
 function weightSteps(values) {
+  if (values.length === 0) return [0, 1, 2, 3]; // jen prázdná mřížka, čísla se k ní nepíšou
   const low = Math.min(...values);
   const high = Math.max(...values);
   const step = [1, 2, 5, 10, 20, 50, 100].find((size) => Math.ceil(high / size) - Math.floor(low / size) <= 4);
@@ -116,10 +117,8 @@ function drawChart(series, data, total, pick) {
   const guide = svg("rect", { class: "guide", y: TOP, width: slot, height: floor - TOP, visibility: "hidden" });
   plot.append(guide);
   for (const step of steps) {
-    plot.append(
-      svg("line", { class: step || series.line ? "grid" : "base", x1: left, x2: width, y1: y(step), y2: y(step) }),
-      svg("text", { x: left - 6, y: y(step) + 5, "text-anchor": "end" }, number(step)),
-    );
+    plot.append(svg("line", { class: step || series.line ? "grid" : "base", x1: left, x2: width, y1: y(step), y2: y(step) }));
+    if (values.length) plot.append(svg("text", { x: left - 6, y: y(step) + 5, "text-anchor": "end" }, number(step)));
   }
   data.forEach((bucket, i) => {
     const x = left + i * slot + (slot - bar) / 2;
@@ -141,6 +140,10 @@ function drawChart(series, data, total, pick) {
     const points = data.flatMap((bucket, i) => (bucket.kg === null ? [] : [[left + (i + 0.5) * slot, y(bucket.kg)]]));
     plot.append(svg("polyline", { points: points.join(" "), fill: "none", stroke: series.color, "stroke-width": 2, "stroke-linejoin": "round" }));
     for (const [cx, cy] of points) plot.append(svg("circle", { cx, cy, r: 5, fill: series.color, stroke: "#fff", "stroke-width": 2 }));
+  }
+
+  if (values.length === 0) {
+    plot.append(svg("text", { class: "empty", x: (left + width) / 2, y: y((min + max) / 2) + 5, "text-anchor": "middle" }, "V tomhle období není žádné vážení"));
   }
 
   const point = (event) => pick(Math.floor((event.clientX - plot.getBoundingClientRect().left - left) / slot));
@@ -181,7 +184,7 @@ function draw() {
     for (const highlight of highlights) highlight(active);
   };
   const highlights = SERIES.map((series) => drawChart(series, data, sum(series.key), pick));
-  if (data.some((bucket) => bucket.kg !== null)) highlights.push(drawChart(WEIGHT, data, null, pick));
+  highlights.push(drawChart(WEIGHT, data, null, pick));
 
   for (const button of document.querySelectorAll("[data-range]")) {
     button.setAttribute("aria-pressed", button.dataset.range === range);

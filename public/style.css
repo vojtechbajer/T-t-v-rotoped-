@@ -119,6 +119,7 @@ button { cursor: pointer; }
 .chart .readout b { color: var(--ink); font-size: 18px; }
 .chart svg { display: block; width: 100%; margin-top: 4px; touch-action: pan-y; cursor: pointer; }
 .chart text { font: 500 14px Barlow, system-ui, sans-serif; fill: var(--muted); }
+.chart .empty { font-size: 16px; }
 .chart .grid { stroke: var(--line); }
 .chart .base { stroke: #aab5ae; }
 .chart .guide { fill: #edf1ee; }
