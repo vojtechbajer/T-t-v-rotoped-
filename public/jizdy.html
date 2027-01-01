@@ -14,11 +14,24 @@
 <body>
   <main class="list wrap" hidden>
     <h1>Tabulka</h1>
-    <table>
-      <thead><tr><th scope="col">Datum</th><th scope="col">km</th><th scope="col">min</th><th scope="col">kcal</th><th scope="col">kg</th></tr></thead>
-      <tbody id="rows"></tbody>
-    </table>
-    <p id="empty" hidden>Zatím tu nic není. První jízdu přidáš na kartě Zápis.</p>
+    <div class="range" role="group" aria-label="Co ukázat">
+      <button data-list="rides" aria-pressed="true">Jízdy</button>
+      <button data-list="weights" aria-pressed="false">Hmotnost</button>
+    </div>
+    <section id="rides">
+      <table>
+        <thead><tr><th scope="col">Datum</th><th scope="col">km</th><th scope="col">min</th><th scope="col">kcal</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p hidden>Zatím tu nic není. První jízdu přidáš na kartě Zápis.</p>
+    </section>
+    <section id="weights" hidden>
+      <table>
+        <thead><tr><th scope="col">Datum</th><th scope="col">kg</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p hidden>Zatím tu nic není. Hmotnost přidáš na kartě Zápis.</p>
+    </section>
   </main>
 
   <section id="gate" class="gate wrap" hidden>

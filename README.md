@@ -4,7 +4,7 @@ Jednoduchá webová aplikace na zápis jízd na rotopedu (doba, vzdálenost a ka
 
 - `/` zápis jízdy nebo hmotnosti a kalendář, kde den s jízdou zezelená
 - `/grafy` souhrn, tři grafy jízd a graf hmotnosti za posledních 30 dní nebo 12 měsíců
-- `/jizdy` karta Tabulka: všechny jízdy a hmotnost
+- `/jizdy` karta Tabulka, kde se přepíná mezi jízdami a hmotností
 
 Stránky jsou v `public/` v čistém HTML, CSS a JavaScriptu bez buildu. Data jsou v Supabase (`supabase/migrations`), web běží na Vercelu.
 
